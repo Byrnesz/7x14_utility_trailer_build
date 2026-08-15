@@ -1,0 +1,7 @@
+{
+  "name": "7x14 Enclosed Utility Trailer Studio",
+  "description": "Interactive 7x14 enclosed utility trailer visualizer, cargo planner, and AI image generator with ramp door, interior LED lighting, and 1K/2K/4K renders powered by Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
