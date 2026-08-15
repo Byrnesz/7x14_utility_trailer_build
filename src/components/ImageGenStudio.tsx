@@ -46,6 +46,7 @@ export const ImageGenStudio: React.FC<Props> = ({
   const [isEnhancingPrompt, setIsEnhancingPrompt] = useState<boolean>(false);
   const [generationStep, setGenerationStep] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'studio' | 'history'>('studio');
 
   // Available camera angles
@@ -135,17 +136,18 @@ export const ImageGenStudio: React.FC<Props> = ({
     }
   };
 
-  // Main Generator using gemini-3-pro-image-preview
+  // Main Generator using gemini-3.1-flash-image / gemini-3-pro-image with studio fallback
   const handleGenerate = async () => {
     setIsGenerating(true);
     setErrorMessage(null);
-    setGenerationStep('Connecting to Gemini 3 Pro Image Engine...');
+    setNoticeMessage(null);
+    setGenerationStep('Connecting to Gemini Studio Image Engine...');
 
     try {
       // Step simulated progress for polish
-      setTimeout(() => setGenerationStep('Synthesizing 7x14 proportions & V-Nose geometry...'), 800);
-      setTimeout(() => setGenerationStep('Simulating 6000K interior LED lumens & ramp reflections...'), 2400);
-      setTimeout(() => setGenerationStep(`Upscaling to ${selectedSize} master resolution...`), 4500);
+      setTimeout(() => setGenerationStep('Synthesizing 7x14 proportions & V-Nose geometry...'), 700);
+      setTimeout(() => setGenerationStep('Simulating 6000K interior LED lumens & ramp reflections...'), 1800);
+      setTimeout(() => setGenerationStep(`Upscaling to ${selectedSize} master resolution...`), 3200);
 
       const response = await fetch('/api/generate-trailer-image', {
         method: 'POST',
@@ -175,6 +177,10 @@ export const ImageGenStudio: React.FC<Props> = ({
 
       if (!result.imageUrl) {
         throw new Error('No image was returned from the generator.');
+      }
+
+      if (result.notice) {
+        setNoticeMessage(result.notice);
       }
 
       const newImage: GeneratedTrailerImage = {
@@ -412,6 +418,17 @@ export const ImageGenStudio: React.FC<Props> = ({
               </div>
             </div>
           </div>
+
+          {/* Notice Feedback */}
+          {noticeMessage && (
+            <div className="p-3 bg-amber-950/40 border border-amber-800/80 text-amber-200 text-xs flex items-start gap-2.5">
+              <Zap className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold uppercase font-mono text-amber-300">Studio Schematic Render Engine Active</p>
+                <p className="text-[11px] font-mono text-amber-200/90 mt-0.5">{noticeMessage}</p>
+              </div>
+            </div>
+          )}
 
           {/* Error Feedback */}
           {errorMessage && (
