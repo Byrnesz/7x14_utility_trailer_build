@@ -64,11 +64,31 @@ export const TechSpecsSheet: React.FC<Props> = ({ config }) => {
             </div>
             <div className="flex justify-between py-1 border-b border-slate-800/80">
               <span className="text-slate-400">Interior Height</span>
-              <span className="text-slate-200">{config.interiorHeightFt === 6.5 ? '6\' 6" (78")' : '7\' 0" (84")'}</span>
+              <span className="font-bold text-orange-400">
+                {(config.interiorHeightInches || (config.interiorHeightFt === 6.5 ? 78 : 84))}" ({(config.interiorHeightFt || 7.0).toFixed(1)}' Extended Stand-Up)
+              </span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-slate-800/80">
+              <span className="text-slate-400">Ramp Door Opening</span>
+              <span className="text-slate-200">
+                {(config.interiorHeightInches === 78 || config.interiorHeightFt === 6.5) ? '72" Clearance Height' : '78" Clearance Height'}
+              </span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-800/80">
               <span className="text-slate-400">Interior Width</span>
-              <span className="text-slate-200">80.5" (Between Posts)</span>
+              <span className="text-slate-200">80.5" (Between Wall Posts)</span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-slate-800/80">
+              <span className="text-slate-400">Total Cargo Volume</span>
+              <span className="text-slate-200">
+                {(config.interiorHeightInches === 78 || config.interiorHeightFt === 6.5) ? '~682 cu. ft.' : '~735 cu. ft.'}
+              </span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-slate-800/80">
+              <span className="text-slate-400">Overall Exterior Height</span>
+              <span className="text-slate-200">
+                {(config.interiorHeightInches === 78 || config.interiorHeightFt === 6.5) ? '98" (8\' 2")' : '104" (8\' 8")'}
+              </span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-800/80">
               <span className="text-slate-400">GVWR (Gross Rating)</span>

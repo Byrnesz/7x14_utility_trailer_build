@@ -32,7 +32,8 @@ export interface TrailerConfiguration {
   widthFt: number; // 7
   lengthFt: number; // 14
   vNoseFt: number; // 2
-  interiorHeightFt: number; // 6.5 or 7.0
+  interiorHeightFt: number; // 7.0 (84") or 6.5 (78")
+  interiorHeightInches: number; // 84 or 78
 
   // Exterior
   exteriorColor: ExteriorColor;

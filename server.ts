@@ -54,8 +54,11 @@ async function startServer() {
       const setting = trailerConfig?.sceneSetting || 'Modern clean workshop with polished concrete floor';
       const view = trailerConfig?.viewAngle || 'Exterior 3/4 angled stance showcasing proportions and glowing interior';
 
+      const heightInches = trailerConfig?.interiorHeightInches || (trailerConfig?.interiorHeightFt === 6.5 ? 78 : 84);
+      const heightDesc = `${heightInches}-inch (${(heightInches / 12).toFixed(1)}ft) extended interior clearance height with full stand-up headroom`;
+
       // Rule-based fallback prompt in case API is unavailable or quota limited
-      const algorithmicPrompt = `Ultra-detailed commercial studio photograph of a 7x14 tandem axle enclosed utility trailer with a 24-inch aerodynamic V-nose. Finished in glossy ${color} with ${trim}. Features ${rampStatus}. Interior boasts ${lighting}, ${walls}, with ${cargo}. Equipped with tandem 3,500 lb Dexter axles and radial tires. Set in a ${setting}. Captured from ${view} with sharp architectural focus and crisp reflections on aluminum sheeting.`;
+      const algorithmicPrompt = `Ultra-detailed commercial studio photograph of a 7x14 tandem axle enclosed utility trailer with a 24-inch aerodynamic V-nose and ${heightDesc}. Finished in glossy ${color} with ${trim}. Features ${rampStatus}. Interior boasts ${lighting}, ${walls}, with ${cargo}. Equipped with tandem 3,500 lb Dexter axles and radial tires. Set in a ${setting}. Captured from ${view} with sharp architectural focus and crisp reflections on aluminum sheeting.`;
 
       try {
         const ai = getGenAI();
@@ -64,7 +67,7 @@ async function startServer() {
           contents: `You are an expert commercial automotive and trailer photographer. Generate a single highly detailed, realistic image generation prompt for a 7x14 enclosed utility trailer with a ramp door and interior LED lighting.
 
 Specifications:
-- Dimensions: 7x14 tandem axle enclosed cargo hauler with 24" V-nose
+- Dimensions: 7x14 tandem axle enclosed cargo hauler with 24" V-nose and ${heightDesc}
 - Exterior: ${color}, ${trim}
 - Ramp Door: ${rampStatus}
 - Interior Lights: ${lighting}
@@ -109,6 +112,9 @@ Generate ONLY the final descriptive image prompt without preamble, quotes, or ma
 
     const trimColorHex = isBlackout ? '#18181b' : '#cbd5e1';
     const trimStrokeHex = isBlackout ? '#27272a' : '#f1f5f9';
+
+    const heightInches = config?.interiorHeightInches || (config?.interiorHeightFt === 6.5 ? 78 : 84);
+    const extraH = (heightInches - 78) * 4.0; // Scaled height delta
 
     const width = aspectRatio === '16:9' ? 1600 : aspectRatio === '4:3' ? 1440 : aspectRatio === '1:1' ? 1200 : aspectRatio === '9:16' ? 900 : 1200;
     const height = aspectRatio === '16:9' ? 900 : aspectRatio === '4:3' ? 1080 : aspectRatio === '1:1' ? 1200 : aspectRatio === '9:16' ? 1600 : 1600;
@@ -174,7 +180,7 @@ Generate ONLY the final descriptive image prompt without preamble, quotes, or ma
   <g transform="translate(${width * 0.1}, ${height * 0.15})">
     
     <!-- 2FT V-NOSE FRONT WEDGE -->
-    <polygon points="180,380 80,340 180,180 240,200" fill="${bodyColorHex}" opacity="0.85" stroke="#000000" stroke-width="2" />
+    <polygon points="180,380 80,340 ${80},${180 - extraH} ${240},${200 - extraH}" fill="${bodyColorHex}" opacity="0.85" stroke="#000000" stroke-width="2" />
     <polygon points="180,380 80,340 80,300 180,330" fill="url(#atpPattern)" />
     
     <!-- Hitch Coupler & Jack -->
@@ -183,39 +189,39 @@ Generate ONLY the final descriptive image prompt without preamble, quotes, or ma
     <rect x="35" y="320" width="10" height="45" fill="#1e293b" />
     <rect x="30" y="315" width="20" height="8" fill="#f97316" />
 
-    <!-- MAIN BOX BODY (14 FT LENGTH) -->
+    <!-- MAIN BOX BODY (14 FT LENGTH) - Scaled to Height -->
     <!-- Exterior Side Wall Panel -->
-    <polygon points="180,200 900,160 900,430 180,480" fill="url(#bodyGrad)" stroke="#0f172a" stroke-width="3" />
+    <polygon points="180,${200 - extraH} 900,${160 - extraH} 900,430 180,480" fill="url(#bodyGrad)" stroke="#0f172a" stroke-width="3" />
     
     <!-- Diamond Plate ATP Lower Stoneguard Rail -->
     <polygon points="180,480 900,430 900,390 180,440" fill="url(#atpPattern)" stroke="${trimStrokeHex}" stroke-width="1" />
     
     <!-- Side RV Door (36") -->
-    <polygon points="260,430 360,422 360,250 260,258" fill="${bodyColorHex}" stroke="${trimStrokeHex}" stroke-width="2" />
+    <polygon points="260,430 360,422 360,${250 - extraH * 0.5} 260,${258 - extraH * 0.5}" fill="${bodyColorHex}" stroke="${trimStrokeHex}" stroke-width="2" />
     <circle cx="345" cy="335" r="4" fill="#f97316" />
 
     <!-- Roofline Trim & Extrusion -->
-    <polygon points="175,198 905,158 905,170 175,210" fill="${trimColorHex}" stroke="${trimStrokeHex}" stroke-width="1.5" />
+    <polygon points="175,${198 - extraH} 905,${158 - extraH} 905,${170 - extraH} 175,${210 - extraH}" fill="${trimColorHex}" stroke="${trimStrokeHex}" stroke-width="1.5" />
 
     <!-- INTERIOR & REAR RAMP DOOR -->
     ${
       isRampOpen
         ? `
       <!-- Lowered Spring-Assisted Ramp Door -->
-      <polygon points="900,430 1140,510 1140,490 900,160" fill="#1e293b" stroke="${trimStrokeHex}" stroke-width="3" />
+      <polygon points="900,430 1140,510 1140,490 900,${160 - extraH}" fill="#1e293b" stroke="${trimStrokeHex}" stroke-width="3" />
       <polygon points="900,430 1140,510 1180,520 940,440" fill="url(#atpPattern)" opacity="0.9" />
       <!-- Ramp Spring Assist Cables -->
-      <line x1="900" y1="170" x2="1135" y2="490" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="8 3" />
+      <line x1="900" y1="${170 - extraH}" x2="1135" y2="490" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="8 3" />
       
       <!-- INTERIOR CAVITY VIEW -->
-      <polygon points="890,170 900,170 900,425 890,425" fill="#0f172a" />
+      <polygon points="890,${170 - extraH} 900,${170 - extraH} 900,425 890,425" fill="#0f172a" />
       `
         : `
       <!-- Closed Ramp Door -->
-      <polygon points="900,160 980,175 980,435 900,430" fill="${bodyColorHex}" stroke="#0f172a" stroke-width="3" />
+      <polygon points="900,${160 - extraH} 980,${175 - extraH} 980,435 900,430" fill="${bodyColorHex}" stroke="#0f172a" stroke-width="3" />
       <!-- Vertical Cam-Bar Lock Latches -->
-      <line x1="930" y1="170" x2="930" y2="430" stroke="#f1f5f9" stroke-width="4" />
-      <line x1="960" y1="172" x2="960" y2="432" stroke="#f1f5f9" stroke-width="4" />
+      <line x1="930" y1="${170 - extraH}" x2="930" y2="430" stroke="#f1f5f9" stroke-width="4" />
+      <line x1="960" y1="${172 - extraH}" x2="960" y2="432" stroke="#f1f5f9" stroke-width="4" />
       `
     }
 
@@ -225,15 +231,15 @@ Generate ONLY the final descriptive image prompt without preamble, quotes, or ma
         ? `
       <g>
         <!-- High-Output Daylight LED Rays spilling from rear -->
-        <polygon points="900,170 1280,300 1280,560 900,430" fill="url(#ledGlow6000K)" opacity="0.85" style="mix-blend-mode: screen;" />
+        <polygon points="900,${170 - extraH} 1280,300 1280,560 900,430" fill="url(#ledGlow6000K)" opacity="0.85" style="mix-blend-mode: screen;" />
         
         <!-- Interior Ceiling LED Light Tubes -->
-        <line x1="220" y1="210" x2="890" y2="175" stroke="#ffffff" stroke-width="6" filter="drop-shadow(0 0 12px #38bdf8)" />
-        <line x1="220" y1="225" x2="890" y2="190" stroke="#ffffff" stroke-width="4" filter="drop-shadow(0 0 10px #38bdf8)" />
+        <line x1="220" y1="${210 - extraH}" x2="890" y2="${175 - extraH}" stroke="#ffffff" stroke-width="6" filter="drop-shadow(0 0 12px #38bdf8)" />
+        <line x1="220" y1="${225 - extraH}" x2="890" y2="${190 - extraH}" stroke="#ffffff" stroke-width="4" filter="drop-shadow(0 0 10px #38bdf8)" />
         
         <!-- Exterior Ramp Floodlights -->
-        <circle cx="900" cy="165" r="5" fill="#ffffff" filter="drop-shadow(0 0 8px #ffffff)" />
-        <line x1="900" y1="165" x2="1080" y2="480" stroke="#e0f2fe" stroke-width="2" opacity="0.4" />
+        <circle cx="900" cy="${165 - extraH}" r="5" fill="#ffffff" filter="drop-shadow(0 0 8px #ffffff)" />
+        <line x1="900" y1="${165 - extraH}" x2="1080" y2="480" stroke="#e0f2fe" stroke-width="2" opacity="0.4" />
       </g>
       `
         : ''
@@ -256,16 +262,16 @@ Generate ONLY the final descriptive image prompt without preamble, quotes, or ma
     </g>
 
     <!-- DOT Exterior Slimline LED Clearance Markers -->
-    <ellipse cx="185" cy="205" rx="5" ry="3" fill="#f97316" filter="drop-shadow(0 0 4px #f97316)" />
-    <ellipse cx="540" cy="180" rx="5" ry="3" fill="#f97316" filter="drop-shadow(0 0 4px #f97316)" />
-    <ellipse cx="895" cy="165" rx="5" ry="3" fill="#ef4444" filter="drop-shadow(0 0 4px #ef4444)" />
+    <ellipse cx="185" cy="${205 - extraH}" rx="5" ry="3" fill="#f97316" filter="drop-shadow(0 0 4px #f97316)" />
+    <ellipse cx="540" cy="${180 - extraH}" rx="5" ry="3" fill="#f97316" filter="drop-shadow(0 0 4px #f97316)" />
+    <ellipse cx="895" cy="${165 - extraH}" rx="5" ry="3" fill="#ef4444" filter="drop-shadow(0 0 4px #ef4444)" />
   </g>
 
   <!-- Technical Telemetry Watermark & Specs Overlay -->
   <g transform="translate(40, ${height - 50})" font-family="monospace" font-size="12" fill="#94a3b8">
-    <rect x="-10" y="-20" width="460" height="35" fill="#020617" opacity="0.85" stroke="#1e293b" />
-    <text x="0" y="0" fill="#f97316" font-weight="bold">7' × 14' TANDEM ENCLOSED UTILITY HAULER</text>
-    <text x="0" y="14" fill="#64748b" font-size="10">GVWR: 7,000 LBS • SPRING RAMP • 6000K DAYLIGHT LEDS • ${imageSize} RESOLUTION</text>
+    <rect x="-10" y="-20" width="560" height="35" fill="#020617" opacity="0.85" stroke="#1e293b" />
+    <text x="0" y="0" fill="#f97316" font-weight="bold">7' × 14' TANDEM ENCLOSED UTILITY HAULER [${heightInches}" INTERIOR HT / 7'0" STAND-UP]</text>
+    <text x="0" y="14" fill="#64748b" font-size="10">GVWR: 7,000 LBS • 78" RAMP OPENING • 6000K DAYLIGHT LEDS • ${imageSize} RESOLUTION</text>
   </g>
 </svg>
     `.trim();

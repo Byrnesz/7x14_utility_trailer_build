@@ -4,7 +4,8 @@ export const DEFAULT_TRAILER_CONFIG: TrailerConfiguration = {
   widthFt: 7,
   lengthFt: 14,
   vNoseFt: 2,
-  interiorHeightFt: 6.5,
+  interiorHeightFt: 7.0,
+  interiorHeightInches: 84,
 
   exteriorColor: 'Charcoal Metallic',
   trimPackage: 'Blackout',

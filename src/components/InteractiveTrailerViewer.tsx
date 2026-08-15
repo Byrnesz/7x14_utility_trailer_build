@@ -88,6 +88,17 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
     }
   };
 
+  // Height scaling math:
+  // 78" (6'6") is baseline standard. 84" (7'0") provides +24px SVG vertical expansion.
+  const heightInches = config.interiorHeightInches || (config.interiorHeightFt === 6.5 ? 78 : 84);
+  const is84Inch = heightInches >= 84;
+  const extraH = (heightInches - 78) * 4.0;
+  const roofY = 90 - extraH;
+  const boxHeight = 280 + extraH;
+  const openingY = 115 - extraH;
+  const openingHeight = 245 + extraH;
+  const frontCeilingY = 170 - extraH * 0.7;
+
   return (
     <div id="trailer-interactive-stage" className="relative flex flex-col border border-slate-800 bg-slate-950 overflow-hidden shadow-2xl">
       {/* Top Toolbar */}
@@ -97,7 +108,10 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
             <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse"></span>
             7'W × 14'L + 2' V-NOSE
           </div>
-          <span className="hidden sm:inline text-[11px] font-mono text-slate-500">
+          <div className="px-2 py-0.5 bg-orange-500/10 border border-orange-500/30 text-[11px] font-mono text-orange-400 font-bold">
+            {heightInches}" INTERIOR HT ({config.interiorHeightFt === 6.5 ? "6'6\"" : "7'0\""})
+          </div>
+          <span className="hidden md:inline text-[11px] font-mono text-slate-500">
             TANDEM AXLE 7,000 LB GVWR
           </span>
         </div>
@@ -308,12 +322,12 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
               {/* Ground Shadow */}
               <ellipse cx="450" cy="425" rx="340" ry="30" fill="rgba(0,0,0,0.6)" filter="blur(8px)" />
 
-              {/* Exterior Shell Box Frame */}
+              {/* Exterior Shell Box Frame - Scaled Vertically */}
               <rect
                 x="210"
-                y="90"
+                y={roofY}
                 width="480"
-                height="280"
+                height={boxHeight}
                 rx="6"
                 fill={themeColors.dark}
                 stroke={isBlackout ? '#18181b' : '#cbd5e1'}
@@ -321,21 +335,21 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
               />
 
               {/* Top Exterior LED Marker Lights */}
-              <circle cx="250" cy="98" r="3.5" fill="#ef4444" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
-              <circle cx="430" cy="98" r="3.5" fill="#ef4444" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
-              <circle cx="450" cy="98" r="3.5" fill="#ef4444" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
-              <circle cx="470" cy="98" r="3.5" fill="#ef4444" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
-              <circle cx="650" cy="98" r="3.5" fill="#ef4444" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
+              <circle cx="250" cy={roofY + 8} r="3.5" fill="#ef4444" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
+              <circle cx="430" cy={roofY + 8} r="3.5" fill="#ef4444" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
+              <circle cx="450" cy={roofY + 8} r="3.5" fill="#ef4444" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
+              <circle cx="470" cy={roofY + 8} r="3.5" fill="#ef4444" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
+              <circle cx="650" cy={roofY + 8} r="3.5" fill="#ef4444" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
 
               {/* Exterior Rear LED Loading Floodlights */}
               {config.exteriorRampFloodLights && (
                 <>
-                  <rect x="290" y="93" width="24" height="8" rx="2" fill="#e2e8f0" />
-                  <rect x="586" y="93" width="24" height="8" rx="2" fill="#e2e8f0" />
+                  <rect x="290" y={roofY + 3} width="24" height="8" rx="2" fill="#e2e8f0" />
+                  <rect x="586" y={roofY + 3} width="24" height="8" rx="2" fill="#e2e8f0" />
                   {config.interiorLightingOn && (
                     <>
-                      <polygon points="290,101 220,280 380,280 314,101" fill="url(#whiteGlowBeam)" opacity="0.4" />
-                      <polygon points="586,101 516,280 676,280 610,101" fill="url(#whiteGlowBeam)" opacity="0.4" />
+                      <polygon points={`290,${roofY + 11} 220,280 380,280 314,${roofY + 11}`} fill="url(#whiteGlowBeam)" opacity="0.4" />
+                      <polygon points={`586,${roofY + 11} 516,280 676,280 610,${roofY + 11}`} fill="url(#whiteGlowBeam)" opacity="0.4" />
                     </>
                   )}
                 </>
@@ -349,9 +363,9 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
               <rect x="195" y="310" width="16" height="45" rx="3" fill="#18181b" />
               <rect x="689" y="310" width="16" height="45" rx="3" fill="#18181b" />
 
-              {/* REAR OPENING / INTERIOR CAVITY */}
+              {/* REAR OPENING / INTERIOR CAVITY - Scaled to Interior Height */}
               <path
-                d="M 230,115 L 670,115 L 670,360 L 230,360 Z"
+                d={`M 230,${openingY} L 670,${openingY} L 670,360 L 230,360 Z`}
                 fill={config.interiorLightingOn ? '#0f172a' : '#05070d'}
                 stroke="#334155"
                 strokeWidth="2"
@@ -359,13 +373,13 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
 
               {/* Interior Perspective Wall Planes */}
               {/* Left Wall */}
-              <polygon points="230,115 320,170 320,320 230,360" fill={config.interiorWalls.includes('White') ? '#cbd5e1' : '#475569'} opacity="0.9" />
+              <polygon points={`230,${openingY} 320,${frontCeilingY} 320,320 230,360`} fill={config.interiorWalls.includes('White') ? '#cbd5e1' : '#475569'} opacity="0.9" />
               {/* Right Wall */}
-              <polygon points="670,115 580,170 580,320 670,360" fill={config.interiorWalls.includes('White') ? '#cbd5e1' : '#475569'} opacity="0.9" />
+              <polygon points={`670,${openingY} 580,${frontCeilingY} 580,320 670,360`} fill={config.interiorWalls.includes('White') ? '#cbd5e1' : '#475569'} opacity="0.9" />
               {/* Ceiling */}
-              <polygon points="230,115 670,115 580,170 320,170" fill="#e2e8f0" opacity="0.95" />
+              <polygon points={`230,${openingY} 670,${openingY} 580,${frontCeilingY} 320,${frontCeilingY}`} fill="#e2e8f0" opacity="0.95" />
               {/* Front V-Nose Wall */}
-              <polygon points="320,170 580,170 580,320 320,320" fill={config.interiorWalls.includes('White') ? '#f1f5f9' : '#334155'} />
+              <polygon points={`320,${frontCeilingY} 580,${frontCeilingY} 580,320 320,320`} fill={config.interiorWalls.includes('White') ? '#f1f5f9' : '#334155'} />
               {/* Floor */}
               <polygon points="320,320 580,320 670,360 230,360" fill="url(#coinFloorPattern)" />
 
@@ -391,23 +405,23 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
 
               {/* Overhead Cabinets */}
               {config.overheadCabinets && (
-                <polygon points="330,172 570,172 570,195 330,195" fill="#1e293b" stroke="#475569" strokeWidth="1" />
+                <polygon points={`330,${frontCeilingY + 2} 570,${frontCeilingY + 2} 570,${frontCeilingY + 25} 330,${frontCeilingY + 25}`} fill="#1e293b" stroke="#475569" strokeWidth="1" />
               )}
 
               {/* INTERIOR CEILING HIGH-OUTPUT LED LIGHT STRIPS */}
               {config.interiorLightingOn && (
                 <g id="interior-ceiling-leds">
                   {/* Light Glow Beams falling down */}
-                  <polygon points="260,118 640,118 670,360 230,360" fill={getLightBeamFill()} opacity="0.65" />
+                  <polygon points={`260,${openingY + 3} 640,${openingY + 3} 670,360 230,360`} fill={getLightBeamFill()} opacity="0.65" />
 
                   {/* 4 Continuous High Output LED Rails */}
-                  <line x1="280" y1="120" x2="360" y2="168" stroke="#ffffff" strokeWidth="4" filter="url(#ledGlow)" />
-                  <line x1="380" y1="120" x2="430" y2="168" stroke="#ffffff" strokeWidth="4" filter="url(#ledGlow)" />
-                  <line x1="520" y1="120" x2="470" y2="168" stroke="#ffffff" strokeWidth="4" filter="url(#ledGlow)" />
-                  <line x1="620" y1="120" x2="540" y2="168" stroke="#ffffff" strokeWidth="4" filter="url(#ledGlow)" />
+                  <line x1="280" y1={openingY + 5} x2="360" y2={frontCeilingY - 2} stroke="#ffffff" strokeWidth="4" filter="url(#ledGlow)" />
+                  <line x1="380" y1={openingY + 5} x2="430" y2={frontCeilingY - 2} stroke="#ffffff" strokeWidth="4" filter="url(#ledGlow)" />
+                  <line x1="520" y1={openingY + 5} x2="470" y2={frontCeilingY - 2} stroke="#ffffff" strokeWidth="4" filter="url(#ledGlow)" />
+                  <line x1="620" y1={openingY + 5} x2="540" y2={frontCeilingY - 2} stroke="#ffffff" strokeWidth="4" filter="url(#ledGlow)" />
 
                   {/* Center Dome Lights */}
-                  <ellipse cx="450" cy="144" rx="12" ry="4" fill="#ffffff" filter="url(#ledGlow)" />
+                  <ellipse cx="450" cy={(openingY + frontCeilingY) / 2} rx="12" ry="4" fill="#ffffff" filter="url(#ledGlow)" />
                 </g>
               )}
 
@@ -422,13 +436,13 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
               {/* REAR RAMP DOOR (OPEN VS CLOSED) */}
               {config.rampDoorOpen ? (
                 <g id="ramp-door-open" className="transition-all duration-500">
-                  {/* Spring assist cable cables */}
+                  {/* Spring assist cables */}
                   {config.rampSpringAssist && (
                     <>
-                      <line x1="230" y1="130" x2="190" y2="430" stroke="#94a3b8" strokeWidth="2" strokeDasharray="4 2" />
-                      <line x1="670" y1="130" x2="710" y2="430" stroke="#94a3b8" strokeWidth="2" strokeDasharray="4 2" />
+                      <line x1="230" y1={openingY + 15} x2="190" y2="430" stroke="#94a3b8" strokeWidth="2" strokeDasharray="4 2" />
+                      <line x1="670" y1={openingY + 15} x2="710" y2="430" stroke="#94a3b8" strokeWidth="2" strokeDasharray="4 2" />
                       {/* Overhead Spring Drum Roller Tube */}
-                      <rect x="235" y="112" width="430" height="6" fill="#64748b" rx="2" />
+                      <rect x="235" y={openingY - 3} width="430" height="6" fill="#64748b" rx="2" />
                     </>
                   )}
 
@@ -468,9 +482,9 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
                 <g id="ramp-door-closed" className="transition-all duration-500">
                   <rect
                     x="230"
-                    y="115"
+                    y={openingY}
                     width="440"
-                    height="245"
+                    height={openingHeight}
                     rx="3"
                     fill={themeColors.base}
                     stroke={isBlackout ? '#27272a' : '#cbd5e1'}
@@ -478,14 +492,14 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
                   />
 
                   {/* Cam-Bar Lock Latches (Dual vertical locking bars) */}
-                  <rect x="310" y="115" width="8" height="245" fill={isBlackout ? '#18181b' : '#e2e8f0'} />
-                  <rect x="580" y="115" width="8" height="245" fill={isBlackout ? '#18181b' : '#e2e8f0'} />
+                  <rect x="310" y={openingY} width="8" height={openingHeight} fill={isBlackout ? '#18181b' : '#e2e8f0'} />
+                  <rect x="580" y={openingY} width="8" height={openingHeight} fill={isBlackout ? '#18181b' : '#e2e8f0'} />
                   {/* Locking handles */}
                   <rect x="306" y="240" width="16" height="24" rx="2" fill="#dc2626" />
                   <rect x="576" y="240" width="16" height="24" rx="2" fill="#dc2626" />
 
                   {/* Spring Drum at top */}
-                  <rect x="235" y="110" width="430" height="8" fill="#475569" rx="2" />
+                  <rect x="235" y={openingY - 5} width="430" height="8" fill="#475569" rx="2" />
                   {/* License Plate Mount */}
                   <rect x="245" y="320" width="45" height="25" fill="#f8fafc" stroke="#94a3b8" rx="2" />
                 </g>
@@ -494,6 +508,18 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
               {/* Front A-Frame Tongue & Electric Jack Silhouette beneath */}
               <polygon points="450,380 430,430 470,430" fill="#1e293b" />
               <rect x="444" y="390" width="12" height="35" fill="#475569" />
+
+              {/* Height Dimension Annotation Callout */}
+              <g id="rear-dimension-callout" opacity="0.9">
+                <line x1="165" y1={openingY} x2="165" y2="360" stroke="#f97316" strokeWidth="1.5" strokeDasharray="3 2" />
+                <line x1="155" y1={openingY} x2="175" y2={openingY} stroke="#f97316" strokeWidth="1.5" />
+                <line x1="155" y1="360" x2="175" y2="360" stroke="#f97316" strokeWidth="1.5" />
+                <polygon points={`165,${openingY} 162,${openingY + 8} 168,${openingY + 8}`} fill="#f97316" />
+                <polygon points="165,360 162,352 168,352" fill="#f97316" />
+                <text x="145" y={(openingY + 360) / 2} fill="#f97316" fontSize="11" fontFamily="monospace" fontWeight="bold" textAnchor="middle" transform={`rotate(-90 145 ${(openingY + 360) / 2})`}>
+                  {heightInches}" INTERIOR HT ({is84Inch ? "7'0\" STAND-UP" : "6'6\""})
+                </text>
+              </g>
             </g>
           )}
 
@@ -503,17 +529,17 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
               {/* Ground Shadow */}
               <ellipse cx="460" cy="410" rx="380" ry="25" fill="rgba(0,0,0,0.6)" filter="blur(10px)" />
 
-              {/* Trailer Body Main Side (14 ft) */}
+              {/* Trailer Body Main Side (14 ft) - Scaled to Height */}
               <polygon
-                points="240,150 680,110 680,330 240,360"
+                points={`240,${150 - extraH} 680,${110 - extraH} 680,330 240,360`}
                 fill={themeColors.base}
                 stroke={isBlackout ? '#18181b' : '#cbd5e1'}
                 strokeWidth="2"
               />
 
-              {/* V-Nose Front Wedge (2 ft wedge) */}
+              {/* V-Nose Front Wedge (2 ft wedge) - Scaled */}
               <polygon
-                points="240,150 140,180 140,370 240,360"
+                points={`240,${150 - extraH} 140,${180 - extraH} 140,370 240,360`}
                 fill={themeColors.dark}
                 stroke={isBlackout ? '#18181b' : '#cbd5e1'}
                 strokeWidth="2"
@@ -521,14 +547,14 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
 
               {/* Roof Cap Sheet */}
               <polygon
-                points="240,150 140,180 580,140 680,110"
+                points={`240,${150 - extraH} 140,${180 - extraH} 580,${140 - extraH} 680,${110 - extraH}`}
                 fill={themeColors.light}
                 opacity="0.9"
               />
 
               {/* Roof Vent */}
               {config.roofVent && (
-                <polygon points="380,148 420,144 430,152 390,156" fill="#f8fafc" stroke="#64748b" />
+                <polygon points={`380,${148 - extraH} 420,${144 - extraH} 430,${152 - extraH} 390,${156 - extraH}`} fill="#f8fafc" stroke="#64748b" />
               )}
 
               {/* 24-inch Aluminum Treadplate (ATP) Stone Guard along bottom */}
@@ -545,17 +571,17 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
 
               {/* 36-inch RV Side Entry Door with Bar Lock */}
               <polygon
-                points="340,175 420,168 420,330 340,336"
+                points={`340,${175 - extraH * 0.5} 420,${168 - extraH * 0.5} 420,330 340,336`}
                 fill={themeColors.dark}
                 stroke={isBlackout ? '#09090b' : '#cbd5e1'}
                 strokeWidth="2"
               />
               {/* RV Door Window */}
               {config.sideDoorWindow && (
-                <polygon points="360,195 400,192 400,230 360,234" fill="#0284c7" opacity="0.6" stroke="#e2e8f0" strokeWidth="1" />
+                <polygon points={`360,${195 - extraH * 0.5} 400,${192 - extraH * 0.5} 400,${230 - extraH * 0.5} 360,${234 - extraH * 0.5}`} fill="#0284c7" opacity="0.6" stroke="#e2e8f0" strokeWidth="1" />
               )}
               {/* Door Bar Lock */}
-              <line x1="415" y1="180" x2="415" y2="320" stroke={isBlackout ? '#18181b' : '#e2e8f0'} strokeWidth="3" />
+              <line x1="415" y1={180 - extraH * 0.5} x2="415" y2="320" stroke={isBlackout ? '#18181b' : '#e2e8f0'} strokeWidth="3" />
               <rect x="410" y="245" width="8" height="12" fill="#dc2626" rx="2" />
 
               {/* Tandem Axle Fenders & Wheels (Dual 3500 lb Dexter Axles) */}
@@ -590,9 +616,21 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
               )}
 
               {/* Exterior LED Clearance & Marker Lights */}
-              <ellipse cx="145" cy="185" rx="3" ry="2" fill="#f59e0b" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
-              <ellipse cx="380" cy="158" rx="3" ry="2" fill="#f59e0b" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
-              <ellipse cx="675" cy="115" rx="3" ry="2" fill="#ef4444" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
+              <ellipse cx="145" cy={185 - extraH} rx="3" ry="2" fill="#f59e0b" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
+              <ellipse cx="380" cy={158 - extraH} rx="3" ry="2" fill="#f59e0b" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
+              <ellipse cx="675" cy={115 - extraH} rx="3" ry="2" fill="#ef4444" filter={config.interiorLightingOn ? 'url(#ledGlow)' : undefined} />
+
+              {/* Dimension callout on side */}
+              <g id="iso-dimension-callout">
+                <line x1="720" y1={110 - extraH} x2="720" y2="330" stroke="#f97316" strokeWidth="1.5" strokeDasharray="3 2" />
+                <line x1="710" y1={110 - extraH} x2="730" y2={110 - extraH} stroke="#f97316" strokeWidth="1.5" />
+                <line x1="710" y1="330" x2="730" y2="330" stroke="#f97316" strokeWidth="1.5" />
+                <polygon points={`720,${110 - extraH} 717,${118 - extraH} 723,${118 - extraH}`} fill="#f97316" />
+                <polygon points="720,330 717,322 723,322" fill="#f97316" />
+                <text x="745" y={(110 - extraH + 330) / 2 + 4} fill="#f97316" fontSize="11" fontFamily="monospace" fontWeight="bold">
+                  {heightInches}" EXT. HT
+                </text>
+              </g>
             </g>
           )}
 
@@ -602,25 +640,25 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
               {/* Ground Shadow */}
               <ellipse cx="450" cy="420" rx="360" ry="25" fill="rgba(0,0,0,0.6)" filter="blur(8px)" />
 
-              {/* Outer Shell Cutaway outline */}
-              <polygon points="160,180 260,130 740,130 740,370 160,370" fill="#0f172a" stroke="#334155" strokeWidth="3" />
+              {/* Outer Shell Cutaway outline - Scaled */}
+              <polygon points={`160,${180 - extraH} 260,${130 - extraH} 740,${130 - extraH} 740,370 160,370`} fill="#0f172a" stroke="#334155" strokeWidth="3" />
 
-              {/* Ceiling LED Light Strip Fixtures */}
+              {/* Ceiling LED Light Strip Fixtures - Scaled */}
               {config.interiorLightingOn && (
                 <>
-                  <polygon points="260,135 730,135 730,360 260,360" fill={getLightBeamFill()} opacity="0.5" />
-                  <line x1="280" y1="140" x2="720" y2="140" stroke="#ffffff" strokeWidth="6" filter="url(#ledGlow)" />
-                  <line x1="280" y1="155" x2="720" y2="155" stroke="#ffffff" strokeWidth="6" filter="url(#ledGlow)" />
+                  <polygon points={`260,${135 - extraH} 730,${135 - extraH} 730,360 260,360`} fill={getLightBeamFill()} opacity="0.5" />
+                  <line x1="280" y1={140 - extraH} x2="720" y2={140 - extraH} stroke="#ffffff" strokeWidth="6" filter="url(#ledGlow)" />
+                  <line x1="280" y1={155 - extraH} x2="720" y2={155 - extraH} stroke="#ffffff" strokeWidth="6" filter="url(#ledGlow)" />
                 </>
               )}
 
-              {/* Back Wall (Finished White Vinyl or Wood) */}
-              <polygon points="260,165 740,165 740,330 260,330" fill={config.interiorWalls.includes('White') ? '#f1f5f9' : '#b45309'} />
+              {/* Back Wall (Finished White Vinyl or Wood) - Scaled */}
+              <polygon points={`260,${165 - extraH * 0.7} 740,${165 - extraH * 0.7} 740,330 260,330`} fill={config.interiorWalls.includes('White') ? '#f1f5f9' : '#b45309'} />
 
               {/* E-Track Rails across length */}
               {config.eTrackWallRails && (
                 <>
-                  <line x1="260" y1="210" x2="740" y2="210" stroke="#94a3b8" strokeWidth="6" strokeDasharray="6 3" />
+                  <line x1="260" y1={210 - extraH * 0.4} x2="740" y2={210 - extraH * 0.4} stroke="#94a3b8" strokeWidth="6" strokeDasharray="6 3" />
                   <line x1="260" y1="270" x2="740" y2="270" stroke="#94a3b8" strokeWidth="6" strokeDasharray="6 3" />
                 </>
               )}
@@ -661,8 +699,20 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
               {config.rampDoorOpen ? (
                 <polygon points="740,370 860,420 875,420 740,360" fill="url(#atpPattern)" stroke="#94a3b8" strokeWidth="2" />
               ) : (
-                <rect x="735" y="130" width="10" height="240" fill="#dc2626" />
+                <rect x="735" y={130 - extraH} width="10" height={240 + extraH} fill="#dc2626" />
               )}
+
+              {/* Cutaway Dimension Annotation */}
+              <g id="cutaway-dimension-callout">
+                <line x1="770" y1={130 - extraH} x2="770" y2="370" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="3 2" />
+                <line x1="760" y1={130 - extraH} x2="780" y2={130 - extraH} stroke="#38bdf8" strokeWidth="1.5" />
+                <line x1="760" y1="370" x2="780" y2="370" stroke="#38bdf8" strokeWidth="1.5" />
+                <polygon points={`770,${130 - extraH} 767,${138 - extraH} 773,${138 - extraH}`} fill="#38bdf8" />
+                <polygon points="770,370 767,362 773,362" fill="#38bdf8" />
+                <text x="795" y={(130 - extraH + 370) / 2 + 4} fill="#38bdf8" fontSize="11" fontFamily="monospace" fontWeight="bold">
+                  {heightInches}" HEADROOM
+                </text>
+              </g>
             </g>
           )}
 
@@ -737,6 +787,12 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
                 <line x1="10" y1="80" x2="30" y2="80" stroke="#38bdf8" strokeWidth="1.5" />
                 <line x1="10" y1="340" x2="30" y2="340" stroke="#38bdf8" strokeWidth="1.5" />
                 <text x="15" y="215" textAnchor="middle" transform="rotate(-90 15 215)" fill="#38bdf8" fontWeight="bold">7' 0" WIDTH</text>
+
+                {/* Height Callout Pill on Blueprint */}
+                <rect x="250" y="25" width="260" height="24" rx="3" fill="#1e293b" stroke="#f97316" strokeWidth="1" />
+                <text x="380" y="41" textAnchor="middle" fill="#f97316" fontSize="11" fontWeight="bold">
+                  INTERIOR CLEARANCE: {heightInches}" [7'0" EXTENDED]
+                </text>
               </g>
             </g>
           )}
@@ -744,6 +800,9 @@ export const InteractiveTrailerViewer: React.FC<Props> = ({
 
         {/* Live Spec Badges Overlay */}
         <div className="absolute bottom-4 left-5 flex flex-wrap gap-2 pointer-events-none z-10">
+          <div className="px-2.5 py-1 bg-slate-950/90 border border-slate-800 backdrop-blur-md text-[10px] font-mono text-orange-400 font-bold">
+            <span className="text-slate-500 font-normal">INT_HT:</span> {heightInches}" ({config.interiorHeightFt === 6.5 ? "6'6\"" : "7'0\""})
+          </div>
           <div className="px-2.5 py-1 bg-slate-950/90 border border-slate-800 backdrop-blur-md text-[10px] font-mono text-slate-300">
             <span className="text-slate-500">HUE:</span> {config.exteriorColor.toUpperCase()}
           </div>

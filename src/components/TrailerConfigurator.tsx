@@ -277,28 +277,51 @@ export const TrailerConfigurator: React.FC<Props> = ({
           </div>
 
           {/* Height specification */}
-          <div className="space-y-1">
-            <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">Interior Clearance Height</label>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">Interior Height Specification</label>
+              <span className="text-[10px] font-mono font-bold text-orange-400 bg-orange-500/10 px-1.5 py-0.5 border border-orange-500/30">
+                {(config.interiorHeightInches || (config.interiorHeightFt === 6.5 ? 78 : 84))}" CEILING
+              </span>
+            </div>
             <div className="grid grid-cols-2 gap-2">
               <button
-                onClick={() => onChange({ interiorHeightFt: 6.5 })}
-                className={`py-2 px-3 border text-xs font-mono font-medium ${
-                  config.interiorHeightFt === 6.5
-                    ? 'border-orange-500 bg-orange-500/10 text-orange-300 font-bold'
-                    : 'border-slate-800 bg-slate-950 text-slate-400'
+                id="height-84-btn"
+                onClick={() => onChange({ interiorHeightFt: 7.0, interiorHeightInches: 84 })}
+                className={`p-2.5 border text-left transition-all ${
+                  (config.interiorHeightInches === 84 || (!config.interiorHeightInches && config.interiorHeightFt === 7.0))
+                    ? 'border-orange-500 bg-orange-500/10 text-orange-300 shadow-[0_0_10px_rgba(249,115,22,0.2)]'
+                    : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700'
                 }`}
               >
-                6' 6" Standard (78 in)
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold font-mono">84" (7' 0" Extended)</span>
+                  {(config.interiorHeightInches === 84 || (!config.interiorHeightInches && config.interiorHeightFt === 7.0)) && (
+                    <Check className="w-3.5 h-3.5 text-orange-400" />
+                  )}
+                </div>
+                <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+                  78" Ramp Door Opening • Walk-in Headroom
+                </div>
               </button>
               <button
-                onClick={() => onChange({ interiorHeightFt: 7.0 })}
-                className={`py-2 px-3 border text-xs font-mono font-medium ${
-                  config.interiorHeightFt === 7.0
-                    ? 'border-orange-500 bg-orange-500/10 text-orange-300 font-bold'
-                    : 'border-slate-800 bg-slate-950 text-slate-400'
+                id="height-78-btn"
+                onClick={() => onChange({ interiorHeightFt: 6.5, interiorHeightInches: 78 })}
+                className={`p-2.5 border text-left transition-all ${
+                  (config.interiorHeightInches === 78 || (!config.interiorHeightInches && config.interiorHeightFt === 6.5))
+                    ? 'border-orange-500 bg-orange-500/10 text-orange-300'
+                    : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700'
                 }`}
               >
-                7' 0" Extended (84 in)
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold font-mono">78" (6' 6" Standard)</span>
+                  {(config.interiorHeightInches === 78 || (!config.interiorHeightInches && config.interiorHeightFt === 6.5)) && (
+                    <Check className="w-3.5 h-3.5 text-orange-400" />
+                  )}
+                </div>
+                <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+                  72" Ramp Door Opening • Standard Profile
+                </div>
               </button>
             </div>
           </div>
